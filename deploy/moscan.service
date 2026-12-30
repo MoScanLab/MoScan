@@ -1,0 +1,22 @@
+[Unit]
+Description=MoScan Document Scanner Service
+After=network-online.target avahi-daemon.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=moscan
+Group=moscan
+SupplementaryGroups=video i2c netdev
+WorkingDirectory=/opt/moscan
+Environment=MOSCAN_DATA_DIR=/var/lib/moscan
+Environment=MOSCAN_FRONTEND_DIR=/opt/moscan/frontend
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/opt/moscan/venv/bin/uvicorn backend.main:app --host 0.0.0.0 --port 8080 --workers 1
+Restart=on-failure
+RestartSec=3
+MemoryMax=420M
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,2 @@
+# Scoped privileges for MoScan non-root service user
+moscan ALL=(root) NOPASSWD: /usr/bin/nmcli, /usr/sbin/iw, /sbin/iw, /usr/sbin/iwlist, /sbin/iwlist, /usr/bin/tailscale, /usr/bin/date, /bin/date, /usr/sbin/reboot, /sbin/reboot, /usr/sbin/shutdown, /sbin/shutdown

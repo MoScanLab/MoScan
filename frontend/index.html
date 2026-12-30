@@ -1,0 +1,1147 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>MoScan</title>
+  <style>
+    :root { --bg:#0F1720; --card:#17202B; --elev:#1E2936; --in:#111922; --bd:#263241; --ac:#12A5E8; --ok:#34D399; --warn:#FBBF24; --err:#93000A; --ink:#E2E8F0; --mut:#94A3B8; }
+    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    html,body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100dvh}
+    body{display:flex;flex-direction:column}
+    .hide{display:none!important}
+    .card{background:var(--card);border:1px solid var(--bd);border-radius:26px;padding:20px;box-shadow:0 16px 40px rgba(0,0,0,.35)}
+    .auth-wrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 16px;gap:20px}
+    .auth{width:min(420px,100%)}
+    .logo{width:82px;height:82px;display:block}
+    .top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;background:var(--card);border-bottom:1px solid var(--bd);flex-shrink:0;z-index:20}
+    .top-right{display:inline-flex;align-items:center;gap:6px;flex-shrink:0}
+    .chip{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:30px;padding:0 9px;border-radius:999px;background:var(--in);border:1px solid var(--bd);font-size:11px;font-weight:700;white-space:nowrap}
+    .batt-pill{position:relative;display:inline-flex;align-items:center;justify-content:center;min-width:52px;height:26px;padding:0 8px;border-radius:8px;background:var(--in);border:1.5px solid var(--ok);font-size:11px;font-weight:800;color:var(--ink)}
+    .batt-pill::after{content:"";position:absolute;right:-4px;top:7px;width:3px;height:10px;border-radius:0 2px 2px 0;background:currentColor;opacity:.8}
+    .island{flex:1;min-width:0;text-align:center;padding:5px 12px;border-radius:999px;font-size:11.5px;font-weight:700;background:var(--in);border:1px solid var(--bd);color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .island.ok{background:rgba(52,211,153,.16);border-color:rgba(52,211,153,.5);color:var(--ok)}
+    .island.info{background:rgba(18,165,232,.16);border-color:rgba(18,165,232,.5);color:#7DD3FC}
+    .island.warn{background:rgba(251,191,36,.16);border-color:rgba(251,191,36,.5);color:var(--warn)}
+    .island.err{background:var(--err);border-color:#EF4444;color:#fff}
+    .wrap{flex:1;display:flex;flex-direction:column;width:100%;max-width:1280px;margin:0 auto;padding:6px 8px;gap:6px;min-height:0;overflow:hidden}
+    #s-scanner{position:relative;max-width:100%;padding:0;gap:0}
+    #s-scanner .preview{position:absolute;inset:0;border:0;border-radius:0;background:#04070B}
+    .preview{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;background:#04070B;border:1px solid var(--bd);border-radius:20px;overflow:hidden;position:relative}
+    .preview.full{position:fixed;inset:0;z-index:40;border-radius:0;border:0}
+    .preview img{width:100%;height:100%;object-fit:contain;display:block}
+    .preview.full img{object-fit:cover}
+    .full-bar{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:50;display:flex;align-items:center;gap:8px;background:rgba(15,23,32,.72);backdrop-filter:blur(12px);padding:6px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.15);direction:ltr}
+    .strip-float{position:absolute;top:8px;left:8px;right:8px;z-index:15}
+    .strip{display:flex;align-items:center;gap:6px;overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:2px}
+    .strip::-webkit-scrollbar{display:none}
+    .strip > *{flex:0 0 auto;min-height:40px!important;padding:0 12px!important;font-size:12px!important;white-space:nowrap;width:auto!important;border-radius:999px!important;background:rgba(15,23,32,.6)!important;backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.14)!important;color:var(--ink)}
+    .strip .icon-btn{min-width:40px!important;width:40px!important;padding:0!important;font-size:16px!important}
+    .bottom-float{position:absolute;bottom:max(10px,env(safe-area-inset-bottom));left:10px;right:10px;z-index:15;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none}
+    .bottom-float > *{pointer-events:auto}
+    .bracket{position:absolute;width:24px;height:24px;border:3px solid var(--ac);pointer-events:none;opacity:.75}
+    .b-tl{top:56px;left:12px;border-right:0;border-bottom:0;border-top-left-radius:10px}
+    .b-tr{top:56px;right:12px;border-left:0;border-bottom:0;border-top-right-radius:10px}
+    .b-bl{bottom:122px;left:12px;border-right:0;border-top:0;border-bottom-left-radius:10px}
+    .b-br{bottom:122px;right:12px;border-left:0;border-top:0;border-bottom-right-radius:10px}
+    .cam-msg{position:absolute;inset:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;color:var(--mut);font-size:13px;background:rgba(4,7,11,.86);border-radius:16px;padding:14px;z-index:18}
+    .zoomrow{display:flex;align-items:center;justify-content:center;gap:8px;direction:ltr;flex-shrink:0;flex-wrap:nowrap}
+    .seg{display:inline-flex;gap:3px;padding:3px;border-radius:999px;background:rgba(15,23,32,.6);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.14)}
+    .seg button{min-height:34px;min-width:42px;padding:0 10px;background:transparent;color:var(--mut);border:0;font-size:11.5px;font-weight:700}
+    .seg button.active{background:rgba(18,165,232,.24);color:#7DD3FC}
+    .view-btn{min-height:40px!important;padding:0 12px!important;font-size:11.5px!important;border-radius:999px!important;background:rgba(15,23,32,.6);backdrop-filter:blur(10px);color:var(--ink);border:1px solid rgba(255,255,255,.14)}
+    .dock{display:flex;align-items:center;justify-content:space-around;padding:6px 14px;background:rgba(15,23,32,.62);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.14);border-radius:26px;width:min(360px,100%);flex-shrink:0}
+    .dock-btn{min-width:64px;min-height:44px;border-radius:14px;background:transparent;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:10.5px;font-weight:600;border:0;cursor:pointer;padding:3px 8px}
+    .dock-btn:active{background:rgba(255,255,255,.08)}
+    .shutter{width:58px;height:58px;border-radius:50%;background:#E2E8F0;border:4px solid rgba(15,23,32,.85);box-shadow:0 0 0 2px #E2E8F0;cursor:pointer;padding:0;transition:transform .12s,opacity .15s}
+    .shutter:active{transform:scale(.93)}
+    .shutter:disabled{opacity:.45;cursor:wait}
+    @media (min-width:900px) and (orientation:landscape){
+      .strip-float{right:110px}
+      .bottom-float{left:auto;right:14px;top:50%;bottom:auto;transform:translateY(-50%);width:92px}
+      .zoomrow{flex-direction:column}
+      .seg{flex-direction:column}
+      .dock{flex-direction:column-reverse;width:86px;padding:12px 6px;gap:12px}
+      .b-tr{right:114px}.b-br{right:114px;bottom:14px}.b-bl{bottom:14px}
+    }
+    .st-nav{position:absolute;top:50%;transform:translateY(-50%);z-index:5;width:40px;height:40px;min-height:40px;padding:0;border-radius:50%;background:rgba(15,23,32,.65);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.15);color:var(--ink);font-size:20px;display:inline-flex;align-items:center;justify-content:center}
+    .st-nav.prev{left:10px}.st-nav.next{right:10px}
+    .sheet{position:fixed;inset:0;z-index:60;background:rgba(4,7,11,.65);display:flex;align-items:flex-end;justify-content:center;padding:12px}
+    .sheet-card{width:min(440px,100%);background:var(--card);border:1px solid var(--bd);border-radius:24px;padding:16px;display:flex;flex-direction:column;gap:10px}
+    input,select{width:100%;min-height:44px;border-radius:14px;border:1px solid var(--bd);background:var(--in);color:var(--ink);padding:0 12px;font-size:13px;outline:none}
+    input:focus,select:focus{border-color:var(--ac)}
+    button{min-height:44px;padding:0 16px;border-radius:999px;border:0;background:var(--ac);color:#0F1720;font-size:13px;font-weight:700;cursor:pointer}
+    button.sec{background:var(--card);color:var(--ink);border:1px solid var(--bd);font-weight:600}
+    button.sec.on,button.sec.on-blue,button.sec.on-green,.strip > button.sec.on,.strip > button.sec.on-blue,.strip > button.sec.on-green{background:rgba(18,165,232,.24)!important;color:#7DD3FC!important;border-color:rgba(18,165,232,.6)!important}
+    button.round{width:38px;height:38px;min-height:38px;padding:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:16px}
+    button.err{background:var(--err);color:#fff}
+    .thumbs{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;direction:ltr;flex-shrink:0}
+    .thumbs img{width:84px;height:58px;object-fit:cover;border-radius:10px;border:2px solid var(--bd);cursor:pointer;flex-shrink:0}
+    .thumbs img.sel{border-color:var(--ac)}
+    .thumbs img.chk{border-color:var(--warn);box-shadow:0 0 0 2px rgba(251,191,36,.45);opacity:.92}
+    .thumb-wrap{position:relative;flex-shrink:0;display:inline-flex}
+    .thumb-badge{position:absolute;top:4px;right:4px;min-width:18px;height:18px;border-radius:999px;background:var(--warn);color:#0F1720;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;pointer-events:none}
+    .sel-bar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:8px 10px;flex-shrink:0}
+    .sel-bar button{min-height:36px;padding:0 12px;font-size:12px}
+    .actions{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;flex-shrink:0}
+    .field{margin-bottom:12px}
+    label{display:block;font-size:12px;color:var(--mut);margin-bottom:5px}
+    .mono{font-family:ui-monospace,SFMono-Regular,monospace;direction:ltr;unicode-bidi:isolate}
+    .errbox{background:rgba(147,0,10,.35);border:1px solid #93000A;color:#FCA5A5;font-size:12px;padding:10px 12px;border-radius:14px;margin:8px 0}
+  </style>
+</head>
+<body>
+  <section id="v-auth" class="auth-wrap hide">
+    <svg class="logo" viewBox="0 0 96 96" fill="none" aria-label="MoScan">
+      <rect x="6" y="6" width="84" height="84" rx="22" fill="#0F1720" stroke="#12A5E8" stroke-width="6"/>
+      <path d="M24 36V28C24 25.8 25.8 24 28 24H36M60 24H68C70.2 24 72 25.8 72 28V36M72 60V68C72 70.2 70.2 72 68 72H60M36 72H28C25.8 72 24 70.2 24 68V60" stroke="#12A5E8" stroke-width="4.5" stroke-linecap="round"/>
+      <line x1="25" y1="54" x2="71" y2="54" stroke="#12A5E8" stroke-width="2.5" stroke-linecap="round" opacity=".55"/>
+      <text x="48" y="50" text-anchor="middle" fill="#12A5E8" font-family="system-ui,sans-serif" font-weight="800" font-size="14">MoScan</text>
+    </svg>
+    <div class="auth card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+        <div>
+          <h2 id="auth-title" style="margin:0;font-size:20px">تسجيل الدخول</h2>
+          <div id="auth-sub" style="font-size:12px;color:var(--mut);margin-top:4px"></div>
+        </div>
+        <button class="sec" style="min-height:38px;padding:0 12px;font-size:12px" onclick="toggleLang()" id="lang-btn">EN</button>
+      </div>
+      <div class="field"><label id="lbl-user">اسم المستخدم</label><input id="u" autocomplete="username" /></div>
+      <div class="field">
+        <label id="lbl-pass">كلمة المرور</label>
+        <div style="position:relative;display:flex;align-items:center">
+          <input id="p" type="password" autocomplete="current-password" style="padding-inline-end:44px" onkeydown="if(event.key==='Enter')submitAuth()" />
+          <button type="button" class="sec" id="btn-eye" onclick="togglePassVis()" aria-label="Show password" style="position:absolute;inset-inline-end:4px;min-height:36px;width:36px;padding:0;border-radius:10px;font-size:15px">👁</button>
+        </div>
+      </div>
+      <label id="lbl-rem-wrap" style="display:flex;align-items:center;gap:8px;margin:2px 0 12px;cursor:pointer;font-size:12.5px;color:var(--ink)">
+        <input id="remember" type="checkbox" checked style="width:18px;height:18px;min-height:18px;accent-color:var(--ac);margin:0" />
+        <span id="lbl-rem">تذكرني لاحقاً</span>
+      </label>
+      <div id="auth-err" class="errbox hide"></div>
+      <button style="width:100%;min-height:50px" onclick="submitAuth()" id="auth-btn">دخول</button>
+    </div>
+  </section>
+
+  <section id="v-app" class="hide" style="display:flex;flex-direction:column;height:100dvh;overflow:hidden">
+    <header class="top">
+      <span class="batt-pill mono" id="batt" title="Battery">--%</span>
+      <span class="island" id="island">MoScan</span>
+      <div class="top-right">
+        <span class="chip" id="wifi-chip" title="Wi-Fi" style="padding:0 9px;color:var(--mut)">
+          <svg id="wifi-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>
+        </span>
+      </div>
+    </header>
+
+    <main id="s-scanner" class="wrap">
+      <div class="preview" id="preview-box">
+        <img id="stream" alt="Camera preview" onerror="onStreamError()" onload="onStreamOk()" />
+        <div id="cam-msg" class="cam-msg hide"></div>
+        <span class="bracket b-tl"></span><span class="bracket b-tr"></span>
+        <span class="bracket b-bl"></span><span class="bracket b-br"></span>
+      </div>
+      <!-- Transparent control strip floating over top of camera preview -->
+      <div class="strip strip-float">
+        <select id="prev-res" onchange="applySync()" aria-label="Preview quality">
+          <option value="320">320p</option>
+          <option value="640">480p</option>
+          <option value="960" selected>720p</option>
+          <option value="1280">1080p</option>
+        </select>
+        <button class="sec" id="btn-auto" onclick="toggleOpt('auto_capture')">تصوير تلقائي</button>
+        <button class="sec" id="btn-stream-toggle" onclick="toggleStreamPause()" title="إيقاف/تشغيل البث لتوفير الطاقة">⏸ إيقاف البث</button>
+        <select id="cap-res" onchange="applySync()" aria-label="Capture quality">
+          <option value="best" selected>الأفضل</option>
+          <option value="4">4MP</option>
+          <option value="5">5MP</option>
+          <option value="6">6MP</option>
+          <option value="8">8MP</option>
+          <option value="10">10MP</option>
+          <option value="12">12MP</option>
+        </select>
+        <button class="sec" id="btn-ratio" onclick="toggleRatio()">4:3</button>
+        <button class="sec on" id="btn-af" onclick="toggleOpt('autofocus')">تركيز تلقائي</button>
+        <button class="sec" id="btn-hdr" onclick="toggleOpt('hdr')">HDR</button>
+        <button class="sec" id="btn-more" onclick="openMore(true)">خيارات</button>
+      </div>
+      <div id="full-bar" class="full-bar hide">
+        <button class="sec round" onclick="cycleViewSize()" title="View size">⤢</button>
+        <button class="shutter" id="shutter-full" onclick="captureNow()" aria-label="Capture" style="width:48px;height:48px"></button>
+        <button class="sec round" onclick="setViewSize('normal')" title="Exit fullscreen">✕</button>
+      </div>
+      <!-- Transparent zoom + dock floating over bottom (or side on landscape) -->
+      <div class="bottom-float">
+        <div class="zoomrow" id="zoom-row">
+          <button class="sec round" id="btn-rot-l" onclick="rot(-90)" title="Rotate Left 90°" aria-label="Rotate left" style="background:rgba(15,23,32,.6);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.14)">↺</button>
+          <div class="seg">
+            <button id="z-1" class="active" onclick="setZoom(1)">1x</button>
+            <button id="z-1.5" onclick="setZoom(1.5)">1.5x</button>
+            <button id="z-2" onclick="setZoom(2)">2x</button>
+          </div>
+          <button class="sec round" id="btn-rot-r" onclick="rot(90)" title="Rotate Right 90°" aria-label="Rotate right" style="background:rgba(15,23,32,.6);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.14)">↻</button>
+          <button class="view-btn" id="btn-view" onclick="cycleViewSize()">عادي</button>
+        </div>
+        <div class="dock" id="dock-row">
+          <button class="dock-btn" onclick="openView('studio')">
+            <span style="font-size:20px">▤</span>
+            <span id="btn-studio">الاستوديو</span>
+          </button>
+          <button class="shutter" id="shutter-btn" onclick="captureNow()" aria-label="Capture"></button>
+          <button class="dock-btn" onclick="openView('settings')">
+            <span style="font-size:20px">⚙</span>
+            <span id="btn-settings">الإعدادات</span>
+          </button>
+        </div>
+      </div>
+    </main>
+
+    <div id="more-sheet" class="sheet hide" onclick="if(event.target===this)openMore(false)">
+      <div class="sheet-card">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <strong id="lbl-more-title">ميزات الكاميرا الإضافية</strong>
+          <button class="sec round" onclick="openMore(false)">✕</button>
+        </div>
+        <div class="field" style="margin:0">
+          <label id="lbl-awb">توازن اللون الأبيض (AWB)</label>
+          <select id="awb-sel" onchange="setAwb(this.value)">
+            <option value="auto">Auto</option>
+            <option value="daylight">Daylight</option>
+            <option value="cloudy">Cloudy</option>
+            <option value="tungsten">Tungsten</option>
+            <option value="fluorescent">Fluorescent</option>
+            <option value="indoor">Indoor</option>
+          </select>
+        </div>
+        <div id="cam-caps-info" class="mono" style="font-size:12px;color:var(--mut);line-height:1.7"></div>
+      </div>
+    </div>
+
+    <main id="s-studio" class="wrap hide">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-shrink:0">
+        <button class="sec" onclick="openView('scanner')" id="btn-back-st">رجوع</button>
+        <strong id="st-name" class="mono" style="font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Studio</strong>
+        <button class="sec" onclick="toggleSelectMode()" id="btn-sel-st" style="padding:0 14px;font-size:12px">تحديد</button>
+      </div>
+      <div id="st-sel-bar" class="sel-bar hide">
+        <span id="st-sel-cnt" style="font-size:12px;font-weight:700;margin-inline-end:auto">0</span>
+        <button class="sec" onclick="selectAllScans()" id="btn-sel-all">الكل</button>
+        <button onclick="downloadSelected()" id="btn-dl-sel">تحميل المحدد</button>
+        <button class="err" onclick="deleteSelected()" id="btn-del-sel">حذف المحدد</button>
+      </div>
+      <div class="preview">
+        <img id="st-img" alt="Scan preview" />
+        <div id="st-empty" class="cam-msg hide" style="background:transparent">لا توجد صور</div>
+        <button class="st-nav prev hide" id="st-prev" onclick="navScan('left')" aria-label="Left">‹</button>
+        <button class="st-nav next hide" id="st-next" onclick="navScan('right')" aria-label="Right">›</button>
+      </div>
+      <div id="st-thumbs" class="thumbs"></div>
+      <div class="actions">
+        <button class="sec" onclick="rotateCurrent(-90)" title="Rotate Left">↺</button>
+        <button onclick="downloadCurrent()" id="btn-dl-st">تحميل</button>
+        <button class="err" onclick="deleteCurrent()" id="btn-del-st">حذف</button>
+        <button class="sec" onclick="rotateCurrent(90)" title="Rotate Right">↻</button>
+      </div>
+    </main>
+
+    <main id="s-settings" class="wrap hide" style="overflow-y:auto;padding-bottom:24px">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-shrink:0">
+        <button class="sec" onclick="settingsBack()" id="btn-back-se">رجوع</button>
+        <strong id="lbl-sys">الإعدادات والنظام</strong>
+        <button class="sec" onclick="toggleLang()" id="btn-se-lang">EN / عربي</button>
+      </div>
+
+      <!-- Main 6-Section Menu -->
+      <div id="se-menu" style="display:flex;flex-direction:column;gap:8px;margin-top:4px">
+        <button class="sec" onclick="openSetSec('network')" style="display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-radius:18px;text-align:start;height:auto">
+          <div><div id="sm-net-t" style="font-weight:700">الشبكة والواي فاي</div><div id="sm-net-d" style="font-size:11.5px;color:var(--mut);margin-top:2px">البحث، الاتصال، وإدارة MoScan-AP</div></div><span style="color:var(--ac)">‹</span>
+        </button>
+        <button class="sec" onclick="openSetSec('tailscale')" style="display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-radius:18px;text-align:start;height:auto">
+          <div><div id="sm-ts-t" style="font-weight:700">Tailscale</div><div id="sm-ts-d" style="font-size:11.5px;color:var(--mut);margin-top:2px">الوصول الآمن عن بُعد عبر HTTPS</div></div><span style="color:var(--ok)">‹</span>
+        </button>
+        <button class="sec" onclick="openSetSec('battery')" style="display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-radius:18px;text-align:start;height:auto">
+          <div><div id="sm-bat-t" style="font-weight:700">حالة البطارية (UPS)</div><div id="sm-bat-d" style="font-size:11.5px;color:var(--mut);margin-top:2px">PiSugar 2 وساعة RTC والزر الفيزيائي</div></div><span style="color:var(--ok)">‹</span>
+        </button>
+        <button class="sec" onclick="openSetSec('about')" style="display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-radius:18px;text-align:start;height:auto">
+          <div><div id="sm-abt-t" style="font-weight:700">حول الجهاز والنظام</div><div id="sm-abt-d" style="font-size:11.5px;color:var(--mut);margin-top:2px">المواصفات، الحرارة، الذاكرة، الساعة</div></div><span style="color:var(--warn)">‹</span>
+        </button>
+        <button class="sec" onclick="openSetSec('security')" style="display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-radius:18px;text-align:start;height:auto">
+          <div><div id="sm-sec-t" style="font-weight:700">الأمان والجلسات</div><div id="sm-sec-d" style="font-size:11.5px;color:var(--mut);margin-top:2px">تغيير كلمة المرور والأجهزة المتصلة</div></div><span style="color:#7DD3FC">‹</span>
+        </button>
+        <button class="sec" onclick="openSetSec('power')" style="display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-radius:18px;text-align:start;height:auto">
+          <div><div id="sm-pwr-t" style="font-weight:700">الطاقة وضبط المصنع</div><div id="sm-pwr-d" style="font-size:11.5px;color:var(--mut);margin-top:2px">خروج، إعادة تشغيل، إغلاق، ضبط مصنع</div></div><span style="color:#FCA5A5">‹</span>
+        </button>
+      </div>
+
+      <!-- Network -->
+      <div id="se-network" class="hide" style="display:flex;flex-direction:column;gap:10px">
+        <div class="card" style="padding:14px">
+          <div id="net-status-box" class="mono" style="font-size:12.5px;line-height:1.8;margin-bottom:10px"></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button onclick="scanWifi()" id="btn-wifi-scan">بحث عن شبكات</button>
+          </div>
+          <div id="net-msg" style="font-size:12px;color:var(--warn);margin-top:8px"></div>
+        </div>
+        <div class="card" style="padding:14px">
+          <div style="font-size:13px;font-weight:700;margin-bottom:8px" id="lbl-wifi-list">الشبكات المتاحة</div>
+          <div id="wifi-list" style="display:flex;flex-direction:column;gap:6px"></div>
+          <div class="field" style="margin-top:10px">
+            <label id="lbl-wifi-ssid">اسم الشبكة (SSID)</label>
+            <input id="wifi-ssid" placeholder="Wi-Fi name" autocomplete="off" />
+          </div>
+          <div class="field">
+            <label id="lbl-wifi-pass">كلمة مرور الشبكة</label>
+            <input id="wifi-pass" type="password" placeholder="Password" autocomplete="new-password" />
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+            <button onclick="connectWifi(true)" id="btn-wifi-conn">حفظ واتصال</button>
+            <button class="sec" onclick="connectWifi(false)" id="btn-wifi-save">حفظ فقط</button>
+          </div>
+          <div style="font-size:11px;color:var(--mut);margin-top:8px" id="lbl-wifi-note">يمكنك حفظ شبكة غير متوفرة حالياً وسيتصل بها الجهاز تلقائياً عند توفرها. عند فشل الاتصال يعود الجهاز إلى MoScan-AP.</div>
+        </div>
+        <div class="card" style="padding:14px">
+          <div style="font-size:13px;font-weight:700;margin-bottom:8px" id="lbl-wifi-saved">الشبكات المحفوظة</div>
+          <div id="wifi-saved" style="display:flex;flex-direction:column;gap:8px"></div>
+        </div>
+      </div>
+
+      <!-- Tailscale -->
+      <div id="se-tailscale" class="hide" style="display:flex;flex-direction:column;gap:10px">
+        <div class="card" style="padding:16px">
+          <div id="lbl-ts-purpose" style="font-size:12px;color:var(--mut);margin-bottom:10px">يُستخدم Tailscale للوصول إلى MoScan من شبكات أخرى بأمان عبر الإنترنت.</div>
+          <div id="ts-info" class="mono" style="font-size:12.5px;line-height:1.9;margin-bottom:12px"></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+            <button onclick="tsAction('up')" id="btn-ts-up">تشغيل / ربط</button>
+            <button class="sec" onclick="tsAction('down')" id="btn-ts-down">إيقاف مؤقت</button>
+            <button class="sec" onclick="copyTsUrl()" id="btn-ts-copy">نسخ الرابط</button>
+            <button class="sec" onclick="loadTailscale()" id="btn-ts-ref">تحديث الحالة</button>
+            <button class="err" onclick="tsAction('logout')" id="btn-ts-out" style="grid-column:span 2">حذف الربط</button>
+          </div>
+          <div id="ts-msg" style="font-size:12px;color:var(--warn);margin-top:10px"></div>
+        </div>
+      </div>
+
+      <!-- Battery -->
+      <div id="se-battery" class="hide" style="display:flex;flex-direction:column;gap:10px">
+        <div class="card mono" id="bat-info" style="padding:16px;font-size:13px;line-height:2"></div>
+        <button class="sec" onclick="syncTimeNow()" id="btn-sync-time">مزامنة ساعة الرسبري والبطارية (UPS RTC)</button>
+        <div class="card" style="padding:14px;font-size:12px;color:var(--mut);line-height:1.8">
+          <strong style="color:var(--ink)" id="lbl-btn-guide">وظائف الزر الفيزيائي (PiSugar 2)</strong><br>
+          • &lt; 1s: تصوير فوري (Capture)<br>
+          • 5–10s: تبديل نقطة إعداد الشبكة (MoScan-AP)<br>
+          • 10–29s: إلغاء الأمر<br>
+          • 30s+: ضبط مصنع<br>
+          • 15% تنبيه بطارية منخفضة · 5% إغلاق آمن تلقائي.
+        </div>
+      </div>
+
+      <!-- About -->
+      <div id="se-about" class="hide" style="display:flex;flex-direction:column;gap:10px">
+        <div class="card mono" id="sys-info" style="padding:16px;font-size:13px;line-height:2"></div>
+        <button class="sec" onclick="syncTimeNow()" id="btn-sync-time-2">مزامنة ساعة الرسبري والبطارية (UPS RTC)</button>
+      </div>
+
+      <!-- Security -->
+      <div id="se-security" class="hide" style="display:flex;flex-direction:column;gap:10px">
+        <div class="card" style="padding:16px">
+          <div style="font-weight:700;margin-bottom:10px" id="lbl-chg-pass">تغيير كلمة المرور</div>
+          <div class="field"><label id="lbl-cp-cur">الحالية</label><input id="cp-cur" type="password" /></div>
+          <div class="field"><label id="lbl-cp-new">الجديدة</label><input id="cp-new" type="password" /></div>
+          <div class="field"><label id="lbl-cp-conf">تأكيد الجديدة</label><input id="cp-conf" type="password" /></div>
+          <button style="width:100%" onclick="changePass()" id="btn-cp-save">حفظ كلمة المرور</button>
+          <div id="cp-msg" style="font-size:12px;margin-top:8px"></div>
+        </div>
+        <div class="card" style="padding:16px">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+            <strong id="lbl-sess-title">الأجهزة المتصلة</strong>
+            <button class="sec" style="min-height:34px;font-size:11px;padding:0 10px" onclick="revokeOthers()" id="btn-rev-oth">إنهاء الباقي</button>
+          </div>
+          <div id="sess-list" style="display:flex;flex-direction:column;gap:6px"></div>
+        </div>
+      </div>
+
+      <!-- Power -->
+      <div id="se-power" class="hide" style="display:flex;flex-direction:column;gap:10px">
+        <button class="sec" onclick="logout()" id="btn-out">تسجيل خروج</button>
+        <button class="sec" onclick="powerAction('reboot')" id="btn-reboot" style="border-color:rgba(251,191,36,.5);color:var(--warn)">إعادة تشغيل الجهاز</button>
+        <button class="sec" onclick="powerAction('shutdown')" id="btn-shutdown" style="border-color:rgba(251,191,36,.5);color:var(--warn)">إغلاق الجهاز</button>
+        <div class="card" style="padding:16px;border-color:#93000A">
+          <div style="font-weight:700;color:#FCA5A5;margin-bottom:6px" id="lbl-fr-t">ضبط المصنع</div>
+          <div style="font-size:12px;color:var(--mut);margin-bottom:10px" id="lbl-fr-d">يحذف المستخدم وكلمة المرور وكل الصور والإعدادات. يبقى إصدار التطبيق وربط Tailscale.</div>
+          <input id="fr-pass" type="password" placeholder="Current password" style="margin-bottom:8px" />
+          <button class="err" style="width:100%" onclick="factoryReset()" id="btn-fr">تأكيد ضبط المصنع</button>
+          <div id="fr-msg" style="font-size:12px;color:#FCA5A5;margin-top:8px"></div>
+        </div>
+      </div>
+    </main>
+  </section>
+
+  <script>
+    let lang = localStorage.getItem('moscan_lang') || 'ar';
+    let isSetup = false, scans = [], curIdx = 0;
+    let cam = { zoom: 1, rotation_deg: 0, autofocus: true, hdr: false, auto_capture: false, aspect_ratio: '4:3', awb_mode: 'auto' };
+    let viewSize = localStorage.getItem('moscan_view') || 'normal';
+    let capMaxW = 4056, capMaxH = 3040;
+    const $ = (id) => document.getElementById(id);
+    const showIsland = (m, cls='') => { const el=$('island'); el.textContent=m; el.className='island '+cls; };
+    function setAuthErr(msg){ const e=$('auth-err'); if(!msg){e.classList.add('hide');return;} e.textContent=msg; e.classList.remove('hide'); }
+    function updateViewBtn(){
+      const labels = { normal: lang==='ar'?'عادي':'Normal', wide: lang==='ar'?'عريض':'Wide', full: lang==='ar'?'ملء الشاشة':'Full' };
+      $('btn-view').textContent = labels[viewSize] || labels.normal;
+    }
+    function applyLang(){
+      document.documentElement.lang = lang; document.documentElement.dir = lang==='ar'?'rtl':'ltr';
+      $('lang-btn').textContent = lang==='ar'?'EN':'عربي';
+      $('auth-title').textContent = isSetup ? (lang==='ar'?'الإعداد الأولي':'Initial Setup') : (lang==='ar'?'تسجيل الدخول':'Sign In');
+      $('auth-sub').textContent = isSetup ? (lang==='ar'?'إنشاء حساب المسؤول للمرة الأولى':'Create your admin account') : '';
+      $('auth-btn').textContent = isSetup ? (lang==='ar'?'إنشاء الحساب والدخول':'Create & Sign In') : (lang==='ar'?'دخول':'Sign In');
+      $('lbl-user').textContent = lang==='ar'?'اسم المستخدم':'Username';
+      $('lbl-pass').textContent = lang==='ar'?'كلمة المرور':'Password';
+      if($('lbl-rem')) $('lbl-rem').textContent = lang==='ar'?'تذكرني لاحقاً':'Remember me';
+      if($('lbl-rem-wrap')) $('lbl-rem-wrap').classList.toggle('hide', isSetup);
+      $('btn-af').textContent = lang==='ar'?'تركيز تلقائي':'Auto Focus';
+      $('btn-auto').textContent = lang==='ar'?'تصوير تلقائي':'Auto Capture';
+      if($('btn-stream-toggle')) $('btn-stream-toggle').textContent = streamPaused ? (lang==='ar'?'▶ تشغيل البث':'▶ Resume') : (lang==='ar'?'⏸ إيقاف البث':'⏸ Pause');
+      $('btn-more').textContent = lang==='ar'?'خيارات':'Options';
+      $('lbl-more-title').textContent = lang==='ar'?'خيارات الكاميرا':'Camera Options';
+      $('lbl-awb').textContent = lang==='ar'?'توازن اللون الأبيض (AWB)':'White Balance (AWB)';
+      $('btn-sync-time').textContent = lang==='ar'?'مزامنة ساعة الرسبري والبطارية (UPS RTC)':'Sync Pi & UPS RTC Clock';
+      $('btn-sync-time-2').textContent = $('btn-sync-time').textContent;
+      $('sm-net-t').textContent = lang==='ar'?'الشبكة والواي فاي':'Network & Wi-Fi';
+      $('sm-net-d').textContent = lang==='ar'?'البحث، الاتصال، وإدارة الشبكات':'Scan, connect & manage Wi-Fi';
+      $('sm-ts-t').textContent = 'Tailscale';
+      $('sm-ts-d').textContent = lang==='ar'?'الوصول عن بُعد من شبكات أخرى':'Remote access from other networks';
+      $('sm-bat-t').textContent = lang==='ar'?'حالة البطارية (UPS)':'Battery (UPS)';
+      $('sm-bat-d').textContent = lang==='ar'?'PiSugar 2 وساعة RTC والزر الفيزيائي':'PiSugar 2, RTC clock & button';
+      $('sm-abt-t').textContent = lang==='ar'?'حول الجهاز والنظام':'About & System';
+      $('sm-abt-d').textContent = lang==='ar'?'المواصفات، الحرارة، الذاكرة، الساعة':'Specs, temp, RAM & clock';
+      $('sm-sec-t').textContent = lang==='ar'?'الأمان والجلسات':'Security & Sessions';
+      $('sm-sec-d').textContent = lang==='ar'?'تغيير كلمة المرور والأجهزة المتصلة':'Password & connected devices';
+      $('sm-pwr-t').textContent = lang==='ar'?'الطاقة وضبط المصنع':'Power & Factory Reset';
+      $('sm-pwr-d').textContent = lang==='ar'?'خروج، إعادة تشغيل، إغلاق، ضبط مصنع':'Logout, reboot, shutdown & reset';
+      $('btn-wifi-scan').textContent = lang==='ar'?'بحث عن شبكات':'Scan Wi-Fi';
+      $('btn-wifi-conn').textContent = lang==='ar'?'حفظ واتصال':'Save & Connect';
+      $('btn-wifi-save').textContent = lang==='ar'?'حفظ فقط':'Save Only';
+      $('lbl-wifi-list').textContent = lang==='ar'?'الشبكات المتاحة':'Available Networks';
+      $('lbl-wifi-saved').textContent = lang==='ar'?'الشبكات المحفوظة':'Saved Networks';
+      $('lbl-wifi-note').textContent = lang==='ar'?'يمكنك حفظ شبكة غير متوفرة حالياً وسيتصل بها الجهاز تلقائياً عند توفرها. عند فشل الاتصال يعود الجهاز إلى الشبكة السابقة، وإذا لم تتوفر يفتح وضع إعداد الواي فاي (Wi-Fi Setup) بالزر الفيزيائي.':'You can save an unavailable network for automatic connection later. Falls back to the previous Wi-Fi, or Wi-Fi Setup via physical button if none is available.';
+      $('lbl-ts-purpose').textContent = lang==='ar'?'يُستخدم Tailscale للوصول إلى MoScan من شبكات أخرى بأمان عبر الإنترنت.':'Tailscale is used to reach MoScan securely from other networks.';
+      $('btn-ts-copy').textContent = lang==='ar'?'نسخ الرابط':'Copy Link';
+      $('lbl-chg-pass').textContent = lang==='ar'?'تغيير كلمة المرور':'Change Password';
+      $('lbl-cp-cur').textContent = lang==='ar'?'الحالية':'Current';
+      $('lbl-cp-new').textContent = lang==='ar'?'الجديدة':'New';
+      $('lbl-cp-conf').textContent = lang==='ar'?'تأكيد الجديدة':'Confirm New';
+      $('lbl-sess-title').textContent = lang==='ar'?'الأجهزة المتصلة':'Connected Devices';
+      $('btn-rev-oth').textContent = lang==='ar'?'إنهاء الباقي':'Revoke Others';
+      $('btn-reboot').textContent = lang==='ar'?'إعادة تشغيل الجهاز':'Reboot Device';
+      $('btn-shutdown').textContent = lang==='ar'?'إغلاق الجهاز':'Shut Down Device';
+      $('lbl-fr-t').textContent = lang==='ar'?'ضبط المصنع':'Factory Reset';
+      $('btn-fr').textContent = lang==='ar'?'تأكيد ضبط المصنع':'Confirm Factory Reset';
+      $('btn-studio').textContent = lang==='ar'?'الاستوديو':'Studio';
+      $('btn-settings').textContent = lang==='ar'?'الإعدادات':'Settings';
+      $('btn-back-st').textContent = lang==='ar'?'رجوع':'Back';
+      $('btn-back-se').textContent = lang==='ar'?'رجوع':'Back';
+      $('btn-del-st').textContent = lang==='ar'?'حذف':'Delete';
+      $('btn-dl-st').textContent = lang==='ar'?'تحميل':'Download';
+      $('lbl-sys').textContent = lang==='ar'?'الإعدادات والنظام':'System Settings';
+      $('btn-out').textContent = lang==='ar'?'تسجيل خروج':'Sign Out';
+      const bestOpt = $('cap-res').querySelector('option[value="best"]');
+      if(bestOpt) bestOpt.textContent = lang==='ar'?'الأفضل':'Best';
+      updateViewBtn();
+    }
+    function toggleLang(){ lang = lang==='ar'?'en':'ar'; localStorage.setItem('moscan_lang',lang); applyLang(); }
+    function setViewSize(mode){
+      viewSize = mode; localStorage.setItem('moscan_view', mode);
+      const sc = $('s-scanner'), pb = $('preview-box'), fb = $('full-bar');
+      sc.classList.toggle('view-wide', mode==='wide');
+      pb.classList.toggle('full', mode==='full');
+      fb.classList.toggle('hide', mode!=='full');
+      updateViewBtn();
+    }
+    function cycleViewSize(){
+      setViewSize(viewSize==='normal'?'wide':(viewSize==='wide'?'full':'normal'));
+    }
+    function openMore(open){ $('more-sheet').classList.toggle('hide', !open); }
+    async function api(path, opts){
+      try {
+        const r = await fetch('/api/v1'+path, Object.assign({headers:{'Content-Type':'application/json'}}, opts));
+        const txt = await r.text();
+        let data = null;
+        try { data = txt ? JSON.parse(txt) : null; } catch (_) {}
+        if(data && typeof data.ok === 'boolean') return data;
+        if(!r.ok) return { ok:false, error:{ code:'HTTP_'+r.status, message:(data && (data.detail || data.message)) || txt.slice(0,180) || r.statusText } };
+        return { ok:true, data: data || {}, error:null };
+      } catch (err) {
+        return { ok:false, error:{ code:'NETWORK_ERROR', message:String(err) } };
+      }
+    }
+    async function boot(){
+      const s = await api('/auth/status');
+      if(!s.ok){
+        isSetup = false; applyLang();
+        $('v-auth').classList.remove('hide'); $('v-app').classList.add('hide');
+        setAuthErr('Backend not updated yet ('+(s.error?.code||s.detail||'ERROR')+'). Run the update command via SSH.');
+        return;
+      }
+      isSetup = !s.data.configured; applyLang();
+      if(s.data.authenticated){ enterApp(); } else { $('v-auth').classList.remove('hide'); $('v-app').classList.add('hide'); }
+    }
+    function togglePassVis(){
+      const p = $('p');
+      p.type = p.type === 'password' ? 'text' : 'password';
+      $('btn-eye').textContent = p.type === 'password' ? '👁' : '🙈';
+    }
+    async function submitAuth(){
+      setAuthErr('');
+      const u=$('u').value.trim(), p=$('p').value, rem = $('remember') ? !!$('remember').checked : true;
+      if(!u||!p){ setAuthErr(lang==='ar'?'أدخل اسم المستخدم وكلمة المرور':'Enter username and password'); return; }
+      const body = JSON.stringify({username:u,password:p,remember:rem});
+      const r = await api(isSetup?'/setup':'/auth/login',{method:'POST',body});
+      if(!r.ok){ setAuthErr((r.error?.code||'')+' '+(r.error?.message||'')); return; }
+      if(isSetup){ isSetup=false; const l=await api('/auth/login',{method:'POST',body}); if(!l.ok){ setAuthErr(l.error?.message||'Login failed'); return; } }
+      enterApp();
+    }
+    let statusTimer = null;
+    function scheduleStatusPoll(){
+      if(statusTimer) clearInterval(statusTimer);
+      statusTimer = setInterval(refreshStatus, cam.auto_capture ? 1500 : 8000);
+    }
+    function enterApp(){
+      $('v-auth').classList.add('hide'); $('v-app').classList.remove('hide');
+      setViewSize(viewSize);
+      openView('scanner'); loadCaps(); refreshStatus(); scheduleStatusPoll(); startEvents();
+      if(location.hostname.startsWith('10.42.0.')){
+        openView('settings'); openSetSec('network'); scanWifi();
+      }
+    }
+    let evtSrc = null;
+    function startEvents(){
+      if(evtSrc) return;
+      try {
+        evtSrc = new EventSource('/api/v1/system/events');
+        evtSrc.onmessage = (e) => {
+          try {
+            const d = JSON.parse(e.data);
+            const map = {
+              BUTTON_HOLD_5S: [lang==='ar'?'استمر بالضغط 5ث لتشغيل/إيقاف وضع إعداد الواي فاي':'Hold 5s to toggle Wi-Fi Setup', 'info'],
+              BUTTON_HOLD_20S: [lang==='ar'?'تحذير: اقترب ضبط المصنع (30ث)!':'Warning: Factory reset at 30s!', 'warn'],
+              BUTTON_CANCELLED: [lang==='ar'?'تم إلغاء أمر الزر':'Button action cancelled', 'info'],
+              HOTSPOT_TOGGLED: [lang==='ar'?'تم تبديل وضع إعداد الواي فاي':'Wi-Fi Setup toggled', 'ok'],
+              HOTSPOT_ON: [lang==='ar'?'تم فتح وضع إعداد الواي فاي (MoScan-WiFi-Setup) — اختر شبكة':'Wi-Fi Setup (MoScan-WiFi-Setup) ON — choose Wi-Fi', 'ok'],
+              HOTSPOT_OFF: [lang==='ar'?'تم إغلاق وضع إعداد الواي فاي — جاري العودة للشبكة':'Wi-Fi Setup OFF — reconnecting Wi-Fi', 'info'],
+              HIGH_TEMP: [lang==='ar'?'الحرارة مرتفعة (>70°C)':'High temperature (>70°C)', 'warn'],
+              THERMAL_THROTTLE: [lang==='ar'?'حرارة >75°C — تم تخفيف المعاينة':'Temp >75°C — preview throttled', 'warn'],
+              FACTORY_RESET_ARMED: [lang==='ar'?'اضغط الزر مرة أخرى خلال 10 ثوانٍ لتأكيد ضبط المصنع!':'Press button again within 10s to confirm Factory Reset!', 'warn'],
+              FACTORY_RESET_CANCELLED: [lang==='ar'?'تم إلغاء ضبط المصنع':'Factory reset cancelled', 'info'],
+              FACTORY_RESET: [lang==='ar'?'تم تنفيذ ضبط المصنع':'Factory reset executed', 'err'],
+              CAPTURING: [lang==='ar'?'جاري التصوير...':'Capturing...', 'info'],
+              CAMERA_ERROR: [lang==='ar'?'تعذّر التصوير بالكاميرا':'Camera capture error', 'err'],
+              SAVED: [lang==='ar'?'تم الحفظ':'Saved', 'ok'],
+              STORAGE_FULL: [lang==='ar'?'المساحة ممتلئة':'Storage full', 'err'],
+            };
+            const m = map[d.code];
+            if(m) showIsland(m[0], m[1]);
+            if(d.code === 'HOTSPOT_ON'){
+              openView('settings'); openSetSec('network'); scanWifi();
+            }
+          } catch (_) {}
+        };
+      } catch (_) {}
+    }
+    async function loadCaps(){
+      const r = await api('/camera/capabilities');
+      if(!r.ok) return;
+      const c = r.data;
+      capMaxW = c.max_width || 4056; capMaxH = c.max_height || 3040;
+      $('btn-af').classList.toggle('hide', !c.supports_autofocus);
+      $('btn-hdr').classList.toggle('hide', !c.supports_hdr);
+      $('cam-caps-info').textContent = 'Sensor: '+(c.sensor_model||'CSI')+' · Max: '+capMaxW+'x'+capMaxH+' · AF: '+(c.supports_autofocus?'Yes':'No')+' · HDR: '+(c.supports_hdr?'Yes':'No');
+    }
+    let curView = 'scanner', streamRetry = 0, streamRetryTimer = null, suppressStreamErr = false, streamCapsLoaded = false, streamPaused = false;
+    function toggleStreamPause(){
+      streamPaused = !streamPaused;
+      const btn = $('btn-stream-toggle');
+      if(streamPaused){
+        stopStream();
+        if(btn){ btn.classList.add('on'); btn.textContent = lang==='ar'?'▶ تشغيل البث':'▶ Resume'; }
+        const m = $('cam-msg'); m.classList.remove('hide');
+        m.innerHTML = '<strong>'+(lang==='ar'?'البث متوقف مؤقتاً لتوفير الطاقة والحرارة':'Preview paused to save battery & heat')+'</strong><button class="sec" style="margin-top:8px" onclick="toggleStreamPause()">'+(lang==='ar'?'▶ تشغيل البث':'▶ Resume')+'</button>';
+        showIsland(lang==='ar'?'تم إيقاف البث مؤقتاً':'Preview paused','info');
+      } else {
+        if(btn){ btn.classList.remove('on'); btn.textContent = lang==='ar'?'⏸ إيقاف البث':'⏸ Pause'; }
+        $('cam-msg').classList.add('hide');
+        startStream(true);
+        showIsland(lang==='ar'?'تم تشغيل البث':'Preview resumed','ok');
+      }
+    }
+    function startStream(resetRetry){
+      if(streamPaused) return;
+      if(streamRetryTimer){ clearTimeout(streamRetryTimer); streamRetryTimer = null; }
+      if(resetRetry) streamRetry = 0;
+      streamCapsLoaded = false;
+      suppressStreamErr = false;
+      $('stream').src = '/api/v1/camera/stream?t='+Date.now();
+    }
+    function stopStream(){
+      if(streamRetryTimer){ clearTimeout(streamRetryTimer); streamRetryTimer = null; }
+      suppressStreamErr = true;
+      $('stream').removeAttribute('src');
+    }
+    function openView(name){
+      curView = name;
+      ['scanner','studio','settings'].forEach(v => $('s-'+v).classList.toggle('hide', v!==name));
+      if(name==='scanner'){ $('cam-msg').classList.add('hide'); startStream(true); }
+      else { stopStream(); $('preview-box').classList.remove('full'); $('full-bar').classList.add('hide'); }
+      if(name==='studio') loadScans();
+      if(name==='settings'){ openSetSec(null); refreshStatus(); }
+    }
+    function onStreamOk(){
+      streamRetry = 0;
+      $('cam-msg').classList.add('hide');
+      if(!streamCapsLoaded){ streamCapsLoaded = true; loadCaps(); }
+    }
+    async function onStreamError(){
+      if(suppressStreamErr || curView !== 'scanner') return;
+      if(streamRetry < 4){
+        streamRetry++;
+        const delay = streamRetry * 700;
+        showIsland((lang==='ar'?'جاري إعادة الاتصال بالبث... ('+streamRetry+'/4)':'Reconnecting stream... ('+streamRetry+'/4)'),'warn');
+        if(streamRetryTimer) clearTimeout(streamRetryTimer);
+        streamRetryTimer = setTimeout(()=>{ if(curView==='scanner') startStream(false); }, delay);
+        return;
+      }
+      let detail = '';
+      try {
+        const probe = await api('/camera/frame?probe='+Date.now());
+        if(!probe.ok && probe.error?.message) detail = probe.error.message;
+      } catch (_) {}
+      const m=$('cam-msg'); m.classList.remove('hide');
+      m.innerHTML = '<strong>'+(lang==='ar'?'بث الكاميرا غير متاح':'Camera stream unavailable')+'</strong><span class="mono">'+(detail ? escHtml(detail)+'<br>' : '')+'Check: rpicam-hello --list-cameras<br>journalctl -u moscan.service -n 20</span><button class="sec" style="margin-top:8px" onclick="startStream(true)">'+(lang==='ar'?'إعادة المحاولة':'Retry')+'</button>';
+      showIsland(detail ? detail.slice(0,48) : (lang==='ar'?'تعذّر فتح الكاميرا':'Camera error'),'err');
+      if(streamRetryTimer) clearTimeout(streamRetryTimer);
+      streamRetryTimer = setTimeout(()=>{ if(curView==='scanner' && !document.hidden) startStream(false); }, 5000);
+    }
+    document.addEventListener('visibilitychange', ()=>{
+      if(!document.hidden && curView==='scanner' && !$('v-app').classList.contains('hide')){
+        startStream(true);
+      }
+    });
+    let curSetSec = null;
+    function openSetSec(name){
+      curSetSec = name;
+      $('se-menu').classList.toggle('hide', !!name);
+      ['network','tailscale','battery','about','security','power'].forEach(s => $('se-'+s).classList.toggle('hide', s!==name));
+      if(name==='network') loadNetStatus();
+      if(name==='tailscale') loadTailscale();
+      if(name==='battery'||name==='about') refreshStatus();
+      if(name==='security') loadSessions();
+    }
+    function settingsBack(){
+      if(curSetSec) openSetSec(null);
+      else openView('scanner');
+    }
+    function escHtml(s){ return String(s||'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+    let wifiProfiles = [], editingWifiId = null, revealedWifiPwds = {};
+    async function loadNetStatus(){
+      const r = await api('/network/status');
+      if(!r.ok){ $('net-msg').textContent = (r.error?.code||'')+' '+(r.error?.message||''); return; }
+      const d = r.data;
+      $('net-status-box').innerHTML = 'Mode: '+(d.hotspot_active?(lang==='ar'?'إعداد الواي فاي (Wi-Fi Setup)':'Wi-Fi Setup'):(d.wifi_connected?'Wi-Fi':'Offline'))+'<br>SSID: '+escHtml(d.ssid||'--')+'<br>IP: '+escHtml(d.ip||'--');
+      const dg = d.diag || {};
+      if(dg.no_new_privs){
+        $('net-msg').textContent = lang==='ar'?'تنبيه: ما زال NoNewPrivileges=true مفعّلاً في moscan.service. انسخ ملف الخدمة الجديد ونفّذ daemon-reload.':'Warning: NoNewPrivileges=true is still active in moscan.service.';
+      } else if(dg.sudo_nmcli_ok === false){
+        $('net-msg').textContent = lang==='ar'?'تنبيه: صلاحيات sudo لـ nmcli غير مفعلة (/etc/sudoers.d/moscan). '+(dg.sudo_err||''):'Warning: sudoers for nmcli missing. '+(dg.sudo_err||'');
+      }
+      wifiProfiles = d.profiles || [];
+      renderSavedWifi();
+    }
+    function renderSavedWifi(){
+      const box = $('wifi-saved');
+      if(!wifiProfiles.length){ box.innerHTML = '<div style="font-size:12px;color:var(--mut)">'+(lang==='ar'?'لا توجد شبكات محفوظة':'No saved networks')+'</div>'; return; }
+      box.innerHTML = '';
+      wifiProfiles.forEach(p => {
+        const card = document.createElement('div');
+        card.style.cssText = 'padding:10px;background:var(--in);border:1px solid var(--bd);border-radius:14px;display:flex;flex-direction:column;gap:8px';
+        if(editingWifiId === p.id){
+          const inSsid = document.createElement('input');
+          inSsid.value = p.ssid; inSsid.placeholder = 'SSID';
+          const inPass = document.createElement('input');
+          inPass.type = 'text'; inPass.value = revealedWifiPwds[p.id] ?? ''; inPass.placeholder = lang==='ar'?'كلمة المرور الجديدة (اتركها فارغة للشبكة المفتوحة)':'Password (empty for Open)';
+          const row = document.createElement('div'); row.style.cssText = 'display:flex;gap:6px';
+          const bSave = document.createElement('button'); bSave.style.cssText='flex:1;min-height:34px;font-size:12px'; bSave.textContent = lang==='ar'?'حفظ التعديل':'Save';
+          bSave.onclick = () => saveEditWifi(p.id, inSsid.value.trim(), inPass.value);
+          const bCan = document.createElement('button'); bCan.className='sec'; bCan.style.cssText='min-height:34px;font-size:12px'; bCan.textContent = lang==='ar'?'إلغاء':'Cancel';
+          bCan.onclick = () => { editingWifiId = null; renderSavedWifi(); };
+          row.append(bSave, bCan);
+          card.append(inSsid, inPass, row);
+        } else {
+          const top = document.createElement('div'); top.style.cssText='display:flex;justify-content:space-between;align-items:center;gap:8px';
+          const title = document.createElement('div'); title.className='mono'; title.style.cssText='font-size:12.5px;font-weight:700;overflow:hidden;text-overflow:ellipsis';
+          title.textContent = p.ssid + (p.active ? ' ✓' : '');
+          const pwdLine = document.createElement('div'); pwdLine.className='mono'; pwdLine.style.cssText='font-size:11.5px;color:var(--mut)';
+          const rev = revealedWifiPwds[p.id];
+          pwdLine.textContent = rev !== undefined ? (rev || (lang==='ar'?'(بدون كلمة مرور)':'(Open)')) : (p.has_password ? '••••••••' : (lang==='ar'?'(بدون كلمة مرور)':'(Open)'));
+          const info = document.createElement('div'); info.style.minWidth='0'; info.append(title, pwdLine);
+          top.append(info);
+          const btns = document.createElement('div'); btns.style.cssText='display:flex;gap:6px;flex-wrap:wrap';
+          const bShow = document.createElement('button'); bShow.className='sec'; bShow.style.cssText='min-height:32px;padding:0 10px;font-size:11px';
+          bShow.textContent = rev !== undefined ? (lang==='ar'?'إخفاء':'Hide') : (lang==='ar'?'إظهار الباسورد':'Show Password');
+          bShow.onclick = () => toggleRevealWifiPwd(p.id);
+          const bConn = document.createElement('button'); bConn.style.cssText='min-height:32px;padding:0 10px;font-size:11px';
+          bConn.textContent = lang==='ar'?'اتصال':'Connect';
+          bConn.onclick = () => quickConnectProfile(p);
+          const bEdit = document.createElement('button'); bEdit.className='sec'; bEdit.style.cssText='min-height:32px;padding:0 10px;font-size:11px';
+          bEdit.textContent = lang==='ar'?'تعديل':'Edit';
+          bEdit.onclick = async () => { if(revealedWifiPwds[p.id]===undefined){ await toggleRevealWifiPwd(p.id, true); } editingWifiId = p.id; renderSavedWifi(); };
+          const bDel = document.createElement('button'); bDel.className='err'; bDel.style.cssText='min-height:32px;padding:0 10px;font-size:11px';
+          bDel.textContent = lang==='ar'?'حذف':'Delete';
+          bDel.onclick = () => deleteWifi(p.id, p.ssid);
+          btns.append(bShow, bConn, bEdit, bDel);
+          card.append(top, btns);
+        }
+        box.append(card);
+      });
+    }
+    async function toggleRevealWifiPwd(id, forceShow){
+      if(!forceShow && revealedWifiPwds[id] !== undefined){ delete revealedWifiPwds[id]; renderSavedWifi(); return; }
+      const r = await api('/network/wifi/'+encodeURIComponent(id)+'/password');
+      if(r.ok){ revealedWifiPwds[id] = r.data.password || ''; renderSavedWifi(); }
+      else { $('net-msg').textContent = (r.error?.code||'')+' '+(r.error?.message||''); }
+    }
+    async function saveEditWifi(id, ssid, password){
+      if(!ssid){ $('net-msg').textContent = lang==='ar'?'أدخل اسم الشبكة':'Enter SSID'; return; }
+      $('net-msg').textContent = lang==='ar'?'جاري حفظ التعديل والتحقق من الاتصال (مع رجوع تلقائي عند الفشل)...':'Saving & verifying (auto-rollback on failure)...';
+      const r = await api('/network/wifi/'+encodeURIComponent(id),{method:'PUT',body:JSON.stringify({ssid,password})});
+      if(r.ok){
+        revealedWifiPwds[id] = password;
+        editingWifiId = null;
+        $('net-msg').textContent = (lang==='ar'?'تم تعديل الشبكة: ':'Updated: ')+ssid;
+        loadNetStatus(); refreshStatus();
+      } else {
+        $('net-msg').textContent = (r.error?.code||'')+' '+(r.error?.message||'');
+        loadNetStatus();
+      }
+    }
+    async function quickConnectProfile(p){
+      $('net-msg').textContent = lang==='ar'?'جاري الاتصال بـ '+p.ssid+'...':'Connecting to '+p.ssid+'...';
+      const r = await api('/network/wifi',{method:'POST',body:JSON.stringify({ssid:p.ssid,password:'',connect:true})});
+      $('net-msg').textContent = r.ok ? (lang==='ar'?'تم الاتصال بـ ':'Connected to ')+p.ssid : ((r.error?.code||'')+' '+(r.error?.message||''));
+      loadNetStatus(); refreshStatus();
+    }
+    async function scanWifi(){
+      $('net-msg').textContent = lang==='ar'?'جاري البحث عن الشبكات...':'Scanning...';
+      const r = await api('/network/scan',{method:'POST'});
+      if(!r.ok){ $('net-msg').textContent = (r.error?.code||'')+' '+(r.error?.message||''); return; }
+      const items = r.data.items || [];
+      if(r.data.hint === 'no_new_privs'){
+        $('net-msg').textContent = lang==='ar'?'خطأ: NoNewPrivileges=true ما زال مفعّلاً في خدمة moscan.service.':'Error: NoNewPrivileges=true still set in moscan.service.';
+      } else if(r.data.hint === 'sudo_required'){
+        $('net-msg').textContent = lang==='ar'?'خطأ: صلاحيات sudo لـ nmcli غير مفعّلة (/etc/sudoers.d/moscan).':'Error: sudoers for nmcli not installed.';
+      } else if(r.data.hint === 'hotspot_active'){
+        $('net-msg').textContent = lang==='ar'?'ملاحظة: نقطة الإعداد MoScan-AP تعمل حالياً (بدون إنترنت)، قد لا تظهر كل الشبكات حتى إيقافها.':'Note: MoScan-AP setup mode is active (no internet); stop it if nearby networks do not appear.';
+      } else {
+        $('net-msg').textContent = items.length ? '' : (lang==='ar'?'لا توجد شبكات متاحة حالياً — يمكنك إضافتها يدوياً وحفظها.':'No networks found — you can add and save one manually.');
+      }
+      const listEl = $('wifi-list');
+      listEl.innerHTML = '';
+      if(!items.length){
+        listEl.innerHTML = '<div style="font-size:12px;color:var(--mut)">'+(lang==='ar'?'لا توجد شبكات متاحة':'No networks found')+'</div>';
+        return;
+      }
+      items.forEach(n => {
+        const b = document.createElement('button');
+        b.className = 'sec';
+        b.style.cssText = 'display:flex;justify-content:space-between;padding:8px 12px;border-radius:12px;min-height:40px';
+        const left = document.createElement('span'); left.textContent = n.ssid + (n.active ? ' ✓' : '');
+        const right = document.createElement('span'); right.className='mono'; right.style.cssText='font-size:11px;color:var(--mut)'; right.textContent = n.signal+'% · '+n.security;
+        b.append(left, right);
+        b.onclick = () => { $('wifi-ssid').value = n.ssid; $('wifi-pass').focus(); };
+        listEl.append(b);
+      });
+    }
+    async function connectWifi(doConnect){
+      const ssid=$('wifi-ssid').value.trim(), password=$('wifi-pass').value;
+      if(!ssid){ $('net-msg').textContent=lang==='ar'?'أدخل اسم الشبكة':'Enter SSID'; return; }
+      if(password && password.length < 8 && doConnect){
+        $('net-msg').textContent = lang==='ar'?'تحذير: كلمة مرور WPA2 عادة 8 أحرف على الأقل — جاري المحاولة...':'Warning: WPA2 passwords are usually 8+ chars...';
+      } else {
+        $('net-msg').textContent = doConnect ? (lang==='ar'?'جاري الحفظ والاتصال...':'Saving & connecting...') : (lang==='ar'?'جاري الحفظ...':'Saving...');
+      }
+      const r = await api('/network/wifi',{method:'POST',body:JSON.stringify({ssid,password,connect:!!doConnect})});
+      if(r.ok){
+        const w = r.data?.nmcli_warning ? (' · '+r.data.nmcli_warning) : '';
+        $('net-msg').textContent = (doConnect ? (lang==='ar'?'تم الحفظ والاتصال بـ ':'Saved & connected to ')+ssid : (lang==='ar'?'تم حفظ الشبكة في القائمة: ':'Saved network: ')+ssid) + w;
+        $('wifi-pass').value = '';
+      } else {
+        $('net-msg').textContent = (r.error?.code||'')+' '+(r.error?.message||'');
+      }
+      loadNetStatus(); refreshStatus();
+    }
+    let pendingDelWifiId = null, pendingDelTimer = null;
+    async function deleteWifi(id, ssid){
+      // Inline 2-tap confirm (avoids mobile/embedded browsers blocking window.confirm)
+      if(pendingDelWifiId !== id){
+        pendingDelWifiId = id;
+        $('net-msg').textContent = (lang==='ar'?'اضغط حذف مرة أخرى لتأكيد حذف: ':'Tap Delete again to confirm: ')+ssid;
+        if(pendingDelTimer) clearTimeout(pendingDelTimer);
+        pendingDelTimer = setTimeout(()=>{ pendingDelWifiId = null; }, 5000);
+        return;
+      }
+      pendingDelWifiId = null;
+      if(pendingDelTimer) clearTimeout(pendingDelTimer);
+      $('net-msg').textContent = lang==='ar'?'جاري حذف الشبكة...':'Deleting...';
+      const r = await api('/network/wifi/'+encodeURIComponent(id),{method:'DELETE'});
+      if(r.ok){
+        delete revealedWifiPwds[id];
+        $('net-msg').textContent = (lang==='ar'?'تم حذف الشبكة: ':'Deleted: ')+ssid;
+      } else {
+        $('net-msg').textContent = (r.error?.code||'')+' '+(r.error?.message||'DELETE_FAILED');
+      }
+      loadNetStatus();
+    }
+    let lastTsUrl = '';
+    function renderTsAuthLink(url){
+      if(!url || !url.startsWith('https://')) return;
+      const a = document.createElement('a');
+      a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer';
+      a.style.cssText = 'display:inline-block;margin-top:8px;padding:8px 14px;border-radius:12px;background:var(--ac);color:#04121D;font-weight:700;text-decoration:none';
+      a.textContent = lang==='ar'?'فتح رابط تسجيل الدخول في Tailscale':'Open Tailscale Login';
+      $('ts-info').append(document.createElement('br'), a);
+    }
+    async function loadTailscale(){
+      const r = await api('/tailscale/status');
+      if(!r.ok){ $('ts-msg').textContent = (r.error?.code||'')+' '+(r.error?.message||''); return; }
+      const d = r.data;
+      lastTsUrl = d.dns_name ? ('https://'+d.dns_name+'/') : (d.ip ? ('http://'+d.ip+':8080') : '');
+      $('ts-info').innerHTML = 'Installed: '+(d.installed?'Yes':'No')+'<br>Status: '+escHtml(d.status)+'<br>Account: '+escHtml(d.account||'--')+'<br>IP: '+escHtml(d.ip||'--')+'<br>DNS: '+escHtml(d.dns_name||'--');
+      if(!d.installed){
+        $('ts-msg').textContent = lang==='ar'?'Tailscale غير مثبت على الرسبري. ثبّته عبر SSH: curl -fsSL https://tailscale.com/install.sh | sh':'Tailscale not installed.';
+      } else if(d.auth_url){
+        renderTsAuthLink(d.auth_url);
+      } else if(d.detail){
+        $('ts-msg').textContent = d.detail;
+      }
+    }
+    async function copyTsUrl(){
+      if(!lastTsUrl){ $('ts-msg').textContent = lang==='ar'?'لا يوجد رابط متاح حالياً':'No Tailscale URL available'; return; }
+      try { await navigator.clipboard.writeText(lastTsUrl); $('ts-msg').textContent = (lang==='ar'?'تم نسخ الرابط: ':'Copied: ')+lastTsUrl; }
+      catch (_) { $('ts-msg').textContent = lastTsUrl; }
+    }
+    async function tsAction(act){
+      const viaTs = location.hostname.endsWith('.ts.net') || location.hostname.startsWith('100.');
+      if((act==='down' || act==='logout') && viaTs){
+        if(!confirm(lang==='ar'?'أنت متصل حالياً عبر Tailscale. هذا الإجراء سيقطع الاتصال! هل تريد المتابعة؟':'You are connected via Tailscale. This will disconnect you! Continue?')) return;
+      }
+      $('ts-msg').textContent = lang==='ar'?'جاري التنفيذ...':'Working...';
+      const r = await api('/tailscale/'+act,{method:'POST'});
+      if(r.ok){
+        $('ts-msg').textContent = r.data?.output || 'OK';
+        await loadTailscale();
+        if(r.data?.auth_url) renderTsAuthLink(r.data.auth_url);
+      } else {
+        $('ts-msg').textContent = (r.error?.code||'')+' '+(r.error?.message||'SUDO_REQUIRED');
+      }
+    }
+    async function loadSessions(){
+      const r = await api('/sessions'); if(!r.ok) return;
+      const items = r.data.items || [];
+      $('sess-list').innerHTML = items.map(s=>'<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;background:var(--in);border-radius:12px;gap:8px"><div class="mono" style="font-size:11px;min-width:0;overflow:hidden;text-overflow:ellipsis">'+(s.current?'[THIS] ':'')+s.ip+'<br><span style="color:var(--mut)">'+s.id+'</span></div>'+(s.current?'':'<button class="err" style="min-height:30px;padding:0 10px;font-size:11px" onclick="revokeSess(\''+s.id+'\')">إنهاء</button>')+'</div>').join('');
+    }
+    async function revokeSess(id){ await api('/sessions/'+id,{method:'DELETE'}); loadSessions(); }
+    async function revokeOthers(){ await api('/sessions',{method:'DELETE'}); loadSessions(); }
+    async function changePass(){
+      const cur = $('cp-cur').value, nw = $('cp-new').value, cf = $('cp-conf').value;
+      if(nw !== cf){
+        $('cp-msg').style.color = '#FCA5A5';
+        $('cp-msg').textContent = lang==='ar'?'كلمتا المرور الجديدتان غير متطابقتين':'New passwords do not match';
+        return;
+      }
+      const r = await api('/auth/password',{method:'POST',body:JSON.stringify({current_password:cur,new_password:nw})});
+      $('cp-msg').style.color = r.ok ? 'var(--ok)' : '#FCA5A5';
+      $('cp-msg').textContent = r.ok ? (lang==='ar'?'تم تحديث كلمة المرور':'Password updated') : (r.error?.message||'ERROR');
+    }
+    async function powerAction(act){
+      if(!confirm(lang==='ar'?'هل أنت متأكد من '+(act==='reboot'?'إعادة التشغيل':'الإغلاق')+'؟':'Confirm '+act+'?')) return;
+      if(!confirm(lang==='ar'?'تأكيد نهائي!':'Final confirmation!')) return;
+      const r = await api('/system/'+act,{method:'POST'});
+      showIsland(r.ok?(act+'...'):(r.error?.message||'SUDO_REQUIRED'), r.ok?'warn':'err');
+    }
+    async function factoryReset(){
+      const p=$('fr-pass').value;
+      if(!confirm(lang==='ar'?'تحذير: سيحذف كل الصور والإعدادات!':'Warning: erases all scans and settings!')) return;
+      const r = await api('/system/factory-reset',{method:'POST',body:JSON.stringify({current_password:p})});
+      if(r.ok) location.reload();
+      else $('fr-msg').textContent = r.error?.message || 'ERROR';
+    }
+    async function refreshStatus(){
+      const r = await api('/system/status'); if(!r.ok) return;
+      const d = r.data;
+      if(d.cpu_temp_c >= 75){
+        showIsland((lang==='ar'?'حرارة مرتفعة جداً ':'High temp ')+d.cpu_temp_c.toFixed(1)+'°C','warn');
+      } else if(d.cpu_temp_c >= 70){
+        showIsland((lang==='ar'?'حرارة مرتفعة ':'Warm ')+d.cpu_temp_c.toFixed(1)+'°C','warn');
+      } else if(d.cpu_temp_c >= 50){
+        showIsland(d.cpu_temp_c.toFixed(1)+'°C','info');
+      }
+      const n = d.network || {};
+      const wc = $('wifi-chip');
+      if(n.hotspot_active){ wc.style.color='var(--warn)'; wc.title='Wi-Fi Setup'+(n.ssid?' ('+n.ssid+')':''); }
+      else if(n.wifi_connected){ wc.style.color='var(--ok)'; wc.title='Wi-Fi'+(n.ssid?' ('+n.ssid+')':''); }
+      else { wc.style.color='var(--mut)'; wc.title='Offline'; }
+      if(d.system_time_iso && d.system_year && d.system_year < 2024 && !window.__rtcAutoSynced){
+        window.__rtcAutoSynced = true;
+        syncTimeNow(true);
+      }
+      const b = d.battery || {};
+      const chg = b.charging === true ? '⚡' : (b.plugged === true ? '🔌' : '');
+      const etaTxt = lang==='ar' ? (b.eta_text_ar||'') : (b.eta_text_en||'');
+      $('batt').textContent = b.present ? (chg + b.percent.toFixed(0)+'%') : '--%';
+      $('batt').title = etaTxt || (b.present ? b.percent+'%' : 'UPS unavailable');
+      $('batt').style.borderColor = !b.present ? 'var(--bd)' : (b.percent<=15 && !b.plugged) ? 'var(--warn)' : 'var(--ok)';
+      $('batt').style.color = !b.present ? 'var(--mut)' : (b.percent<=15 && !b.plugged) ? 'var(--warn)' : 'var(--ink)';
+      const stTxt = b.charging ? (lang==='ar'?'جاري الشحن':'Charging') : (b.plugged ? (lang==='ar'?'مكتمل / متصل بالشاحن':'Full / Plugged') : (lang==='ar'?'على البطارية':'On battery'));
+      const netTxt = n.hotspot_active ? ('Wi-Fi Setup '+(n.ssid||'')) : (n.wifi_connected ? ('Wi-Fi '+(n.ssid||'')) : 'Offline');
+      const camC = d.camera || {};
+      const etaLabel = b.eta_mode==='full' ? (lang==='ar'?'حالة الشحن: ':'Charge: ') : (b.eta_mode==='to_full' ? (lang==='ar'?'الوقت لإكمال الشحن: ':'Time to full: ') : (lang==='ar'?'الوقت المتبقي: ':'Remaining: '));
+      const etaClean = etaTxt.replace(/^(متبقي |للشحن الكامل |~)/, '');
+      if(d.camera_settings){
+        const cs = d.camera_settings;
+        if(cs.aspect_ratio && cs.aspect_ratio !== cam.aspect_ratio){
+          cam.aspect_ratio = cs.aspect_ratio;
+          $('btn-ratio').textContent = cs.aspect_ratio;
+        }
+        if(typeof cs.auto_capture === 'boolean' && cs.auto_capture !== cam.auto_capture){
+          cam.auto_capture = cs.auto_capture;
+          $('btn-auto').classList.toggle('on-green', cs.auto_capture);
+          scheduleStatusPoll();
+        }
+        if(typeof cs.autofocus === 'boolean'){
+          cam.autofocus = cs.autofocus;
+          $('btn-af').classList.toggle('on', cs.autofocus);
+        }
+        if(typeof cs.hdr === 'boolean'){
+          cam.hdr = cs.hdr;
+          $('btn-hdr').classList.toggle('on-blue', cs.hdr);
+        }
+      }
+      const ac = d.auto_capture || {};
+      if(ac.enabled){
+        if(ac.count > (window.__lastAutoCount || 0)){
+          window.__lastAutoCount = ac.count;
+          showIsland((lang==='ar'?'تم التصوير التلقائي ':'Auto saved ')+(ac.last_dims||''),'ok');
+        } else if(ac.last_err){
+          showIsland(ac.last_err,'err');
+        } else if(ac.state==='stabilizing' || ac.state==='armed'){
+          showIsland(lang==='ar'?'تلقائي: جاري التثبيت...':'Auto: stabilizing...','info');
+        } else if(ac.state==='moving'){
+          showIsland(lang==='ar'?'تلقائي: ثبّت الصفحة':'Auto: hold page steady','info');
+        }
+      }
+      $('bat-info').innerHTML = 'Battery: '+(b.present?(b.percent+'% ('+stTxt+')'):'Not detected')+(etaTxt?'<br>'+etaLabel+escHtml(b.eta_mode==='full'?etaTxt:etaClean):'')+(b.voltage_mv?'<br>Voltage: '+b.voltage_mv+' mV':'')+'<br>Source: '+escHtml(b.source||'unknown')+(b.reg_debug?'<br>Registers: '+escHtml(b.reg_debug):'')+'<br>Pi Time: '+escHtml(d.system_time_iso||'--');
+      $('sys-info').innerHTML = 'App: '+escHtml(d.app_version)+'<br>Board: '+escHtml(d.board||'Pi Zero 2 W')+'<br>OS: '+escHtml(d.os_version||'--')+'<br>Camera: '+escHtml(camC.sensor_model||'CSI')+' ('+(camC.max_width||4056)+'x'+(camC.max_height||3040)+')<br>CPU Temp: '+d.cpu_temp_c+'°C<br>Throttled: '+escHtml(d.throttled||'0x0')+'<br>RAM: '+(d.ram_used_mb||0)+' / '+(d.ram_total_mb||416)+' MB<br>Storage Free: '+d.storage_free_gb+' / '+d.storage_total_gb+' GB<br>Network: '+escHtml(netTxt)+'<br>Pi Time: '+escHtml(d.system_time_iso||'--');
+    }
+    async function syncTimeNow(silent){
+      const r = await api('/system/time',{method:'PUT',body:JSON.stringify({iso:new Date().toISOString()})});
+      if(r.ok && !silent){
+        const rtc = r.data?.rtc_0x32_synced ? 'RTC OK' : 'RTC FAIL';
+        const os = r.data?.os_date_synced ? 'OS OK' : 'OS NEEDS SUDO';
+        showIsland((lang==='ar'?'مزامنة الساعة: ':'Clock sync: ')+rtc+' · '+os, (r.data?.rtc_0x32_synced && r.data?.os_date_synced)?'ok':'warn');
+        refreshStatus();
+      } else if(!r.ok && !silent){
+        showIsland(r.error?.code||'SYNC_FAIL','err');
+      }
+    }
+    function calcCaptureDims(mpVal, ratioStr){
+      const ratio = ratioStr === '16:9' ? (16/9) : (4/3);
+      if(mpVal === 'best'){
+        let w = capMaxW, h = Math.round(w / ratio);
+        if(h > capMaxH){ h = capMaxH; w = Math.round(h * ratio); }
+        return [w - (w%2), h - (h%2)];
+      }
+      const mp = Math.max(2, Number(mpVal) || 12) * 1000000;
+      let w = Math.round(Math.sqrt(mp * ratio));
+      let h = Math.round(w / ratio);
+      if(w > capMaxW){ w = capMaxW; h = Math.round(w / ratio); }
+      if(h > capMaxH){ h = capMaxH; w = Math.round(h * ratio); }
+      return [w - (w%2), h - (h%2)];
+    }
+    async function applySync(){
+      const pw = Number($('prev-res').value);
+      const [cw, ch] = calcCaptureDims($('cap-res').value, cam.aspect_ratio);
+      suppressStreamErr = true;
+      showIsland((lang==='ar'?'جاري التطبيق...':'Applying...'),'info');
+      const r = await api('/camera/settings',{method:'PATCH',body:JSON.stringify({preview_width:pw,capture_width:cw,capture_height:ch,aspect_ratio:cam.aspect_ratio})});
+      if(r.ok){ startStream(true); showIsland(pw+'p · '+r.data.capture_width+'x'+r.data.capture_height+' ('+r.data.aspect_ratio+')','ok'); }
+      else { suppressStreamErr = false; showIsland(r.error?.code||'ERR','err'); }
+    }
+    function toggleRatio(){
+      cam.aspect_ratio = cam.aspect_ratio === '4:3' ? '16:9' : '4:3';
+      $('btn-ratio').textContent = cam.aspect_ratio;
+      applySync();
+    }
+    async function setAwb(val){
+      cam.awb_mode = val;
+      await api('/camera/settings',{method:'PATCH',body:JSON.stringify({awb_mode:val})});
+      showIsland('AWB: '+val,'info');
+    }
+    async function setZoom(z){
+      cam.zoom=z;
+      [1,1.5,2].forEach(v => $('z-'+v).classList.toggle('active', v===z));
+      await api('/camera/settings',{method:'PATCH',body:JSON.stringify({zoom:z})});
+      showIsland('Zoom '+z+'x','info');
+    }
+    async function rot(d){ cam.rotation_deg=((cam.rotation_deg+d)%360+360)%360; await api('/camera/settings',{method:'PATCH',body:JSON.stringify({rotation_deg:cam.rotation_deg})}); }
+    async function toggleOpt(k){
+      cam[k]=!cam[k];
+      if(k==='hdr') $('btn-hdr').classList.toggle('on-blue',cam[k]);
+      else if(k==='auto_capture'){
+        $('btn-auto').classList.toggle('on-green',cam[k]);
+        window.__lastAutoCount = undefined;
+        scheduleStatusPoll();
+        showIsland(cam[k] ? (lang==='ar'?'التصوير التلقائي: مفعّل — ثبّت الصفحة':'Auto Capture ON — hold page steady') : (lang==='ar'?'تم إيقاف التصوير التلقائي':'Auto Capture OFF'), cam[k]?'ok':'info');
+      } else $('btn-af').classList.toggle('on',cam[k]);
+      await api('/camera/settings',{method:'PATCH',body:JSON.stringify({[k]:cam[k]})});
+    }
+    async function captureNow(){
+      const b1=$('shutter-btn'), b2=$('shutter-full');
+      if(b1.disabled) return;
+      b1.disabled=true; b2.disabled=true;
+      showIsland(lang==='ar'?'جاري التصوير...':'Capturing...','info');
+      const r = await api('/scans',{method:'POST'});
+      b1.disabled=false; b2.disabled=false;
+      if(r.ok) showIsland((lang==='ar'?'تم الحفظ ':'Saved ')+r.data.width+'x'+r.data.height+' ('+r.data.capture_latency_ms+'ms)','ok');
+      else showIsland(r.error?.code||'ERROR','err');
+    }
+    let selectMode = false, selectedScanIds = new Set(), pendingDelScan = null, pendingDelBatch = false;
+    async function loadScans(){
+      const r = await api('/scans');
+      scans = r.data?.items || [];
+      if(curIdx >= scans.length) curIdx = 0;
+      const validIds = new Set(scans.map(s=>s.id));
+      for(const id of Array.from(selectedScanIds)){ if(!validIds.has(id)) selectedScanIds.delete(id); }
+      renderStudio();
+    }
+    function toggleSelectMode(){
+      selectMode = !selectMode;
+      pendingDelBatch = false;
+      if(!selectMode) selectedScanIds.clear();
+      $('btn-sel-st').className = selectMode ? 'sec on' : 'sec';
+      $('btn-sel-st').textContent = selectMode ? (lang==='ar'?'إنهاء':'Done') : (lang==='ar'?'تحديد':'Select');
+      $('st-sel-bar').classList.toggle('hide', !selectMode);
+      renderStudio();
+    }
+    function selectAllScans(){
+      if(selectedScanIds.size === scans.length && scans.length > 0){
+        selectedScanIds.clear();
+      } else {
+        scans.forEach(s => selectedScanIds.add(s.id));
+      }
+      renderStudio();
+    }
+    function navScan(side){
+      // In Arabic RTL: right arrow (›) moves to previous/newer (-1), left arrow (‹) moves to next/older (+1).
+      // In English LTR: left arrow (‹) moves to previous (-1), right arrow (›) moves to next (+1).
+      const delta = (lang === 'ar') ? (side === 'right' ? -1 : 1) : (side === 'left' ? -1 : 1);
+      stepScan(delta);
+    }
+    function stepScan(delta){
+      if(!scans.length) return;
+      curIdx = (curIdx + delta + scans.length) % scans.length;
+      renderStudio();
+    }
+    function renderStudio(){
+      const cur = scans[curIdx];
+      $('st-name').textContent = cur ? ((curIdx+1)+'/'+scans.length+' · '+cur.filename) : (lang==='ar'?'لا توجد صور':'Empty');
+      $('st-img').classList.toggle('hide', !cur);
+      $('st-empty').classList.toggle('hide', !!cur);
+      $('st-empty').textContent = lang==='ar'?'لا توجد صور محفوظة':'No scans yet';
+      $('st-prev').classList.toggle('hide', scans.length < 2);
+      $('st-next').classList.toggle('hide', scans.length < 2);
+      if(cur){ $('st-img').src = '/api/v1/scans/'+encodeURIComponent(cur.id)+'?v='+Date.now(); }
+      else { $('st-img').removeAttribute('src'); }
+      $('st-sel-cnt').textContent = (lang==='ar'?'محدد: ':'Selected: ')+selectedScanIds.size;
+      $('btn-sel-all').textContent = (selectedScanIds.size === scans.length && scans.length > 0) ? (lang==='ar'?'إلغاء الكل':'Clear') : (lang==='ar'?'الكل':'All');
+      $('btn-dl-sel').textContent = lang==='ar'?'تحميل المحدد':'Download ZIP';
+      if(!pendingDelBatch) $('btn-del-sel').textContent = lang==='ar'?'حذف المحدد':'Delete Selected';
+      const thumbs = $('st-thumbs');
+      thumbs.innerHTML = '';
+      scans.forEach((s, i) => {
+        const w = document.createElement('div'); w.className = 'thumb-wrap';
+        const im = document.createElement('img');
+        const isChk = selectedScanIds.has(s.id);
+        im.className = (i===curIdx ? 'sel ' : '') + (selectMode && isChk ? 'chk' : '');
+        im.src = '/api/v1/scans/'+encodeURIComponent(s.id);
+        im.onclick = () => {
+          if(selectMode){
+            if(selectedScanIds.has(s.id)) selectedScanIds.delete(s.id);
+            else selectedScanIds.add(s.id);
+            curIdx = i;
+          } else {
+            curIdx = i;
+          }
+          renderStudio();
+        };
+        w.append(im);
+        if(selectMode && isChk){
+          const b = document.createElement('span'); b.className='thumb-badge'; b.textContent='✓';
+          w.append(b);
+        }
+        thumbs.append(w);
+      });
+    }
+    function downloadCurrent(){ const cur=scans[curIdx]; if(cur) window.location='/api/v1/scans/'+encodeURIComponent(cur.id); }
+    async function downloadSelected(){
+      if(!selectedScanIds.size){ showIsland(lang==='ar'?'اختر صورة واحدة على الأقل':'Select at least one photo','warn'); return; }
+      const ids = Array.from(selectedScanIds);
+      showIsland(lang==='ar'?'جاري تجهيز ملف ZIP...':'Preparing ZIP...','info');
+      try {
+        const r = await fetch('/api/v1/scans/download',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ids})});
+        if(!r.ok){ showIsland('DOWNLOAD_ERROR','err'); return; }
+        const blob = await r.blob();
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a'); a.href=url; a.download='moscan_scans.zip';
+        document.body.append(a); a.click(); a.remove();
+        setTimeout(()=>URL.revokeObjectURL(url), 3000);
+        showIsland((lang==='ar'?'تم تحميل ':'Downloaded ')+ids.length,'ok');
+      } catch (_) {
+        showIsland('DOWNLOAD_ERROR','err');
+      }
+    }
+    async function deleteSelected(){
+      if(!selectedScanIds.size){ showIsland(lang==='ar'?'اختر صورة واحدة على الأقل':'Select at least one photo','warn'); return; }
+      if(!pendingDelBatch){
+        pendingDelBatch = true;
+        $('btn-del-sel').textContent = lang==='ar'?'تأكيد الحذف ('+selectedScanIds.size+')':'Confirm ('+selectedScanIds.size+')';
+        setTimeout(()=>{ pendingDelBatch=false; if($('btn-del-sel')) $('btn-del-sel').textContent = lang==='ar'?'حذف المحدد':'Delete Selected'; }, 4000);
+        return;
+      }
+      pendingDelBatch = false;
+      const ids = Array.from(selectedScanIds);
+      const r = await api('/scans/delete',{method:'POST',body:JSON.stringify({ids})});
+      if(r.ok){
+        selectedScanIds.clear();
+        showIsland((lang==='ar'?'تم حذف ':'Deleted ')+(r.data?.deleted_count ?? ids.length),'ok');
+        loadScans();
+      } else {
+        showIsland(r.error?.code||'DELETE_ERROR','err');
+      }
+    }
+    async function rotateCurrent(deg){ const cur=scans[curIdx]; if(!cur) return; await api('/scans/'+encodeURIComponent(cur.id)+'/rotate',{method:'POST',body:JSON.stringify({deg})}); renderStudio(); }
+    async function deleteCurrent(){
+      const cur=scans[curIdx]; if(!cur) return;
+      if(pendingDelScan !== cur.id){
+        pendingDelScan = cur.id;
+        showIsland(lang==='ar'?'اضغط حذف مرة أخرى للتأكيد':'Tap Delete again to confirm','warn');
+        setTimeout(()=>{ if(pendingDelScan===cur.id) pendingDelScan=null; }, 4000);
+        return;
+      }
+      pendingDelScan = null;
+      await api('/scans/'+encodeURIComponent(cur.id),{method:'DELETE'});
+      loadScans();
+    }
+    async function logout(){ await api('/auth/logout',{method:'POST'}); location.reload(); }
+    boot();
+  </script>
+</body>
+</html>
